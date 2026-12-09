@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="style.css" type="text/css">
+<meta content="text/html; charset=iso-8859-1" http-equiv="Content-Type">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="Start" href="index.html">
+<link rel="Up" href="index.html">
+<link title="Index of types" rel=Appendix href="index_types.html">
+<link title="Index of values" rel=Appendix href="index_values.html">
+<link title="Index of modules" rel=Appendix href="index_modules.html">
+<link title="Bst" rel="Chapter" href="Bst.html"><title>Bst</title>
+</head>
+<body>
+<div class="navbar">&nbsp;<a class="up" href="index.html" title="Index">Up</a>
+&nbsp;</div>
+<h1>Module <a href="type_Bst.html">Bst</a></h1>
+
+<pre><span id="MODULEBst"><span class="keyword">module</span> Bst</span>: <code class="code">sig</code> <a href="Bst.html">..</a> <code class="code">end</code></pre><div class="info module top">
+<div class="info-desc">
+<p>Arbres binaires de recherche.</p>
+
+<p>Dans tout le module, les valeurs d'un arbre sont distinctes et comparees
+    avec la comparaison polymorphe d'OCaml. La profondeur de la racine est 0,
+    la hauteur de l'arbre vide est -1 et celle d'une feuille est 0.</p>
+</div>
+</div>
+<hr width="100%">
+
+<pre><code><span id="TYPEt_bst"><span class="keyword">type</span> <code class="type">'a</code> t_bst</span> = </code></pre><table class="typetable">
+<tr>
+<td align="left" valign="top" >
+<code><span class="keyword">|</span></code></td>
+<td align="left" valign="top" >
+<code><span id="TYPEELTt_bst.Empty"><span class="constructor">Empty</span></span></code></td>
+
+</tr>
+<tr>
+<td align="left" valign="top" >
+<code><span class="keyword">|</span></code></td>
+<td align="left" valign="top" >
+<code><span id="TYPEELTt_bst.Node"><span class="constructor">Node</span></span> <span class="keyword">of</span> <code class="type">'a * 'a <a href="Bst.html#TYPEt_bst">t_bst</a> * 'a <a href="Bst.html#TYPEt_bst">t_bst</a></code></code></td>
+
+</tr></table>
+
+<div class="info ">
+<div class="info-desc">
+<p>Un arbre est soit vide, soit un noeud contenant une valeur, un sous-arbre
+   gauche et un sous-arbre droit. Le type est expose afin de pouvoir utilsier
+   le filtrage dans les autres modules.</p>
+</div>
+</div>
+
+
+<pre><span id="VALbst_size"><span class="keyword">val</span> bst_size</span> : <code class="type">'a <a href="Bst.html#TYPEt_bst">t_bst</a> -&gt; int</code></pre><div class="info ">
+<div class="info-desc">
+<p><code class="code">bst_size t</code> est le nombre de noeuds de <code class="code">t</code>. Complexite : dans O(n).</p>
+</div>
+</div>
+
+<pre><span id="VALbst_height"><span class="keyword">val</span> bst_height</span> : <code class="type">'a <a href="Bst.html#TYPEt_bst">t_bst</a> -&gt; int</code></pre><div class="info ">
+<div class="info-desc">
+<p><code class="code">bst_height t</code> est la hauteur de <code class="code">t</code> (-1 pour l'arbre vide).
+    Complexite : dans O(n).</p>
+</div>
+</div>
+
+<pre><span id="VALbst_search"><span class="keyword">val</span> bst_search</span> : <code class="type">'a <a href="Bst.html#TYPEt_bst">t_bst</a> -&gt; 'a -&gt; bool</code></pre><div class="info ">
+<div class="info-desc">
+<p><code class="code">bst_search t x</code> vaut <code class="code">true</code> si et seulement si <code class="code">x</code> est une valeur de <code class="code">t</code>.
+    Complexite : dans O(h).</p>
+</div>
+</div>
+
+<pre><span id="VALbst_insert"><span class="keyword">val</span> bst_insert</span> : <code class="type">'a <a href="Bst.html#TYPEt_bst">t_bst</a> -&gt; 'a -&gt; 'a <a href="Bst.html#TYPEt_bst">t_bst</a></code></pre><div class="info ">
+<div class="info-desc">
+<p><code class="code">bst_insert t x</code> ajoute <code class="code">x</code> comme feuille de <code class="code">t</code>. Si <code class="code">x</code> est deja present,
+    <code class="code">t</code> est rendu inchange. Complexite : dans O(h).</p>
+</div>
+</div>
+
+<pre><span id="VALbst_delete"><span class="keyword">val</span> bst_delete</span> : <code class="type">'a <a href="Bst.html#TYPEt_bst">t_bst</a> -&gt; 'a -&gt; 'a <a href="Bst.html#TYPEt_bst">t_bst</a></code></pre><div class="info ">
+<div class="info-desc">
+<p><code class="code">bst_delete t x</code> supprime <code class="code">x</code> de <code class="code">t</code>. Si <code class="code">x</code> est absent, <code class="code">t</code> est rendu
+    inchange. Si le noeud supprime a deux fils, on le remplace par le plus
+    petit element de son sous-arbre droit. Complexite : dans O(h).</p>
+</div>
+</div>
+
+<pre><span id="VALbst_valid"><span class="keyword">val</span> bst_valid</span> : <code class="type">'a <a href="Bst.html#TYPEt_bst">t_bst</a> -&gt; bool</code></pre><div class="info ">
+<div class="info-desc">
+<p><code class="code">bst_valid t</code> vaut <code class="code">true</code> si et seulement si le parcours infixe de <code class="code">t</code>
+    est strictement croissant. Complexite : dans O(n).</p>
+</div>
+</div>
+
+<pre><span id="VALbst_to_string"><span class="keyword">val</span> bst_to_string</span> : <code class="type">('a -&gt; string) -&gt; 'a <a href="Bst.html#TYPEt_bst">t_bst</a> -&gt; string</code></pre><div class="info ">
+<div class="info-desc">
+<p><code class="code">bst_to_string f t</code> decrit <code class="code">t</code> en notation parenthesee. L'arbre vide
+    s'ecrit <code class="code">"."</code>, une feuille de valeur <code class="code">v</code> s'ecrit <code class="code">f v</code>, et un arbre de
+    racine <code class="code">v</code> et de sous-arbres <code class="code">g</code> et <code class="code">d</code> qui n'est pas une feuille s'ecrit
+    <code class="code">"(g v d)"</code>. Complexite : nombre de concatenations dans O(n).</p>
+</div>
+</div>
+</body></html>
