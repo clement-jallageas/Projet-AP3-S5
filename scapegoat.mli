@@ -31,7 +31,7 @@ val sg_max_size : 'a t_scapegoat -> int
 val h_alpha : float -> int -> int
 
 (** [sg_search t x] vaut [true] si et seulement si [x] est dans [t].
-    Ne modifie pas [t]. Complexité : à compléter. *)
+    Ne modifie pas [t]. Complexité : O(h) *)
 val sg_search : 'a t_scapegoat -> 'a -> bool
 
 (** [sg_insert t x] ajoute [x] à [t]. Si [x] est déjà présent, [t] est rendu

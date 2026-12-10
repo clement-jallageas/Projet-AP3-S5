@@ -22,3 +22,8 @@ let sg_tree (t : 'a t_scapegoat) : 'a Bst.t_bst = t.tree ;;
 let sg_size (t : 'a t_scapegoat) : int = t.size ;; 
 
 let sg_max_size (t : 'a t_scapegoat) : int = t.max_size ;;
+
+(* Recherche d'un élement dans l'arbre (utilise la fonction de bst) *)
+let sg_search (t : 'a t_scapegoat) (x : 'a) : bool =
+  Bst.bst_search t.tree x
+;;
