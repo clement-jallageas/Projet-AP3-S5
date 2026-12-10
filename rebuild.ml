@@ -25,6 +25,7 @@ let right_path (t : 'a Bst.t_bst) (p : 'a Bst.t_bst list) : 'a Bst.t_bst list =
   !p1
 ;;
 
+(* Parcours infixe iteratif *)
 let flatten_iter (t : 'a Bst.t_bst) : 'a list =
   let acc = ref [] in
   let p = ref (right_path t []) in
@@ -37,4 +38,25 @@ let flatten_iter (t : 'a Bst.t_bst) : 'a list =
         p := right_path g tl
   done;
   !acc
+;;
+
+(* Construction d'un arbre h-équilibré à partir des n premiers éléments de l : O(n) *)
+let rec build (n : int) (l : 'a list) : 'a Bst.t_bst * 'a list =
+  if n = 0 then (Bst.Empty, l)
+  else
+    let ng = (n - 1) / 2 in
+    let nd = n - 1 - ng in
+    let (g, l1) = build ng l in
+    match l1 with
+    | [] -> failwith "build : liste trop courte"
+    | v :: l2 ->
+        let (d, rest) = build nd l2 in
+        (Bst.Node (v, g, d), rest)
+;;
+
+(* Reconstruction d'un arbre h-équilibré contenant les mêmes valeurs que t : O(n) *)
+let rebuild (t : 'a Bst.t_bst) : 'a Bst.t_bst =
+  let l = flatten_acc t [] in
+  let n = Bst.bst_size t in
+  fst (build n l)
 ;;
