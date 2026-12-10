@@ -1,15 +1,24 @@
 (* Type abstrait pour représenter un arbre scapegoat *)
 type 'a t_scapegoat = {
-  alpha : float;
-  tree : 'a Bst.t_bst;
-  size : int;
-  max_size : int;
+  alpha : float;        (* le paramètre alpha, fixe avec 1/2 < alpha < 1 *)
+  tree : 'a Bst.t_bst;  (* l'arbre binaire de recherche *)
+  size : int;           (* nombre de nœuds de tree *)
+  max_size : int;       (* maximum atteint par size depuis la dernière reconstruction totale *)
 }
 
-(* Constructeur d'un arbre vide *)
+(* Constructeur d'un arbre vide : O(n) *)
 let sg_empty (alpha : float) : 'a t_scapegoat =
   if alpha <= 0.5 || alpha >= 1.0 then
     failwith "0.5 < alpha < 1"
   else
     {alpha = alpha; tree = Bst.Empty; size = 0; max_size = 0}
 ;;
+
+(* Differents accesseurs *)
+let sg_alpha (t : 'a t_scapegoat) : float = t.alpha ;; 
+
+let sg_tree (t : 'a t_scapegoat) : 'a Bst.t_bst = t.tree ;; 
+
+let sg_size (t : 'a t_scapegoat) : int = t.size ;; 
+
+let sg_max_size (t : 'a t_scapegoat) : int = t.max_size ;;
