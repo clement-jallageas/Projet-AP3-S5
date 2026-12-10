@@ -27,3 +27,19 @@ let sg_max_size (t : 'a t_scapegoat) : int = t.max_size ;;
 let sg_search (t : 'a t_scapegoat) (x : 'a) : bool =
   Bst.bst_search t.tree x
 ;;
+
+
+(* Teste si une reconstruction totale est nécessaire après une suppression *)
+let needs_rebuild (alpha : float) (size : int) (max_size : int) : bool =
+  float_of_int size < alpha *. float_of_int max_size
+;;
+
+(* Suppression d'un élément x dans l'arbre scapegoat t *)
+let sg_delete (t : 'a t_scapegoat) (x : 'a) : 'a t_scapegoat =
+  if not (Bst.bst_search t.tree x) then t
+  else
+    let new_tree = Bst.bst_delete t.tree x in
+    let n = t.size - 1 in
+    if needs_rebuild t.alpha n t.max_size then { alpha = t.alpha; tree = Rebuild.rebuild new_tree; size = n; max_size = n }
+    else { alpha = t.alpha; tree = new_tree; size = n; max_size = t.max_size }
+;;
