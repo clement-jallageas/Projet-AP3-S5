@@ -31,6 +31,19 @@ let () =
   print_endline "Tests OK"
 ;;
 
+let verif_invariants (sg : 'a Scapegoat.t_scapegoat) : unit =
+  let tree = Scapegoat.sg_tree sg in
+  let n = Scapegoat.sg_size sg in
+  let m = Scapegoat.sg_max_size sg in
+  let alpha = Scapegoat.sg_alpha sg in
+  assert (Bst.bst_valid tree);
+  assert (Bst.bst_size tree = n);
+  assert (n <= m);
+  assert (float_of_int n >= alpha *. float_of_int m);
+  if n >= 1 then
+    assert (Bst.bst_height tree <= Scapegoat.h_alpha alpha n + 1)
+;;
+
 (* Exo 14 *)
 let () =
   let alpha = 0.6 in

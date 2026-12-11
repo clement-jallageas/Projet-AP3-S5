@@ -1,15 +1,18 @@
+let nb_rebuild : int ref = ref 0
+let nb_rebuilt_nodes : int ref = ref 0
+
 (* Parcours infixe : O(n^2) dans le pire cas *)
-let rec flatten(t : 'a t_bst) : 'a list =
+let rec flatten (t : 'a Bst.t_bst) : 'a list =
   match t with
-  | Empty -> []
-  | Node (v, g, d) -> flatten g @ [v] @ flatten d
+  | Bst.Empty -> []
+  | Bst.Node (v, g, d) -> flatten g @ [v] @ flatten d
 ;;
 
-(* Parcours infixe linéaire avec accumulateur : O(n)*)
-let rec flatten_acc (t : 'a t_bst) (acc : 'a list) : 'a list =
+(* Parcours infixe linéaire avec accumulateur : O(n) *)
+let rec flatten_acc (t : 'a Bst.t_bst) (acc : 'a list) : 'a list =
   match t with
-  | Empty -> acc
-  | Node (v, g, d) -> flatten_acc g (v :: flatten_acc d acc)
+  | Bst.Empty -> acc
+  | Bst.Node (v, g, d) -> flatten_acc g (v :: flatten_acc d acc)
 ;;
 
 (* Descend le long du bord droit de [t] en empilant les sous-arbres non vides rencontrés *)
@@ -25,7 +28,7 @@ let right_path (t : 'a Bst.t_bst) (p : 'a Bst.t_bst list) : 'a Bst.t_bst list =
   !p1
 ;;
 
-(* Parcours infixe iteratif *)
+(* Parcours infixe itératif *)
 let flatten_iter (t : 'a Bst.t_bst) : 'a list =
   let acc = ref [] in
   let p = ref (right_path t []) in
@@ -59,6 +62,6 @@ let rebuild (t : 'a Bst.t_bst) : 'a Bst.t_bst =
   let l = flatten_acc t [] in
   let n = Bst.bst_size t in
   nb_rebuild := !nb_rebuild + 1;
-  nb_rebuild_nodes := !nb_rebuild_nodes + n;
+  nb_rebuilt_nodes := !nb_rebuilt_nodes + n;
   fst (build n l)
 ;;
