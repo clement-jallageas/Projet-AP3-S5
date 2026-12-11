@@ -37,9 +37,9 @@ let h_alpha (alpha : float) (n : int) : int =
 ;;
 
 (* Type pour le retour d'insertion *)
-type ’a ins_result =
-  | Done of ’a t_bst (* insertion terminee *)
-  | Too_deep of ’a t_bst * int (* nouveau noeud trop profond *)
+type 'a ins_result =
+  | Done of 'a t_bst (* insertion terminee *)
+  | Too_deep of 'a t_bst * int (* nouveau noeud trop profond *)
 ;;
 
 (* Insertion récursive avec reconstruction et scapegoat *)
