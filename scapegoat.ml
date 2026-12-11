@@ -110,3 +110,85 @@ let sg_delete (t : 'a t_scapegoat) (x : 'a) : 'a t_scapegoat =
     if needs_rebuild t.alpha n t.max_size then { alpha = t.alpha; tree = Rebuild.rebuild new_tree; size = n; max_size = n }
     else { alpha = t.alpha; tree = new_tree; size = n; max_size = t.max_size }
 ;;
+
+(* Type somme indiquant la direction prise lors de la descente (Question 17) *)
+type sens = Gauche | Droite ;;
+
+(* Ajout itératif de x dans l'arbre scapegoat t sans appel récursif *)
+let sg_insert_iter (t : 'a t_scapegoat) (x : 'a) : 'a t_scapegoat =
+  (* 1. Descente de la racine vers la place de x *)
+  let curr = ref t.tree in
+  let pile = ref [] in
+  let depth = ref 0 in
+  let found = ref false in
+  while !curr <> Bst.Empty && not !found do
+    match !curr with
+    | Bst.Empty -> ()
+    | Bst.Node (v, g, d) ->
+        if x = v then
+          found := true
+        else if x < v then begin
+          pile := (v, Gauche, d) :: !pile;
+          depth := !depth + 1;
+          curr := g
+        end else begin
+          pile := (v, Droite, g) :: !pile;
+          depth := !depth + 1;
+          curr := d
+        end
+  done;
+
+  (* Si x est déjà présent, on rend l'arbre inchangé *)
+  if !found then t
+  else
+    let n = t.size + 1 in
+    let limit = h_alpha t.alpha n in
+    let arbre_courant = ref (Bst.Node (x, Bst.Empty, Bst.Empty)) in
+
+    (* 2. Remontée : si le nouveau noeud est trop profond, recherche du scapegoat *)
+    if !depth > limit then begin
+      let taille_courante = ref 1 in
+      let scapegoat_trouve = ref false in
+      while !pile <> [] && not !scapegoat_trouve do
+        match !pile with
+        | [] -> ()
+        | (v, dir, autre) :: tl ->
+            let nouveau_sous_arbre =
+              match dir with
+              | Gauche -> Bst.Node (v, !arbre_courant, autre)
+              | Droite -> Bst.Node (v, autre, !arbre_courant)
+            in
+            let taille_autre = Bst.bst_size autre in
+            let s = !taille_courante + taille_autre + 1 in
+            if float_of_int !taille_courante > t.alpha *. float_of_int s then begin
+              arbre_courant := Rebuild.rebuild nouveau_sous_arbre;
+              scapegoat_trouve := true
+            end else begin
+              arbre_courant := nouveau_sous_arbre;
+              taille_courante := s
+            end;
+            pile := tl
+      done;
+      if not !scapegoat_trouve then
+        failwith "aucun scapegoat"
+    end;
+
+    (* Fin de la remontée sans plus rien tester *)
+    while !pile <> [] do
+      match !pile with
+      | [] -> ()
+      | (v, Gauche, d) :: tl ->
+          arbre_courant := Bst.Node (v, !arbre_courant, d);
+          pile := tl
+      | (v, Droite, g) :: tl ->
+          arbre_courant := Bst.Node (v, g, !arbre_courant);
+          pile := tl
+    done;
+
+    {
+      alpha = t.alpha;
+      tree = !arbre_courant;
+      size = n;
+      max_size = max t.max_size n;
+    }
+;;

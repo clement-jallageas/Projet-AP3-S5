@@ -181,3 +181,29 @@ let () =
     alphas;
   print_endline "Tests Question 16 : OK"
 ;;
+
+
+(* TEsts Exo 17 *)
+let () =
+  Random.self_init ();
+  let alphas = [0.55; 0.6; 0.75; 0.9] in
+  let nb_suites = 1000 in
+  let nb_ajouts = 50 in
+  print_endline "";
+  print_endline "tests exo 17";
+  List.iter
+    (fun alpha ->
+      for _ = 1 to nb_suites do
+        let sg_rec = ref (Scapegoat.sg_empty alpha) in
+        let sg_it = ref (Scapegoat.sg_empty alpha) in
+        for _ = 1 to nb_ajouts do
+          let v = Random.int 40 in
+          sg_rec := Scapegoat.sg_insert !sg_rec v;
+          sg_it := Scapegoat.sg_insert_iter !sg_it v;
+          assert (!sg_rec = !sg_it)
+        done
+      done;
+      print_endline ("alpha = " ^ string_of_float alpha ^ " (" ^ string_of_int nb_suites ^ " suites de " ^ string_of_int nb_ajouts ^ " ajouts) : OK"))
+    alphas;
+  print_endline "Tests OK"
+;;
