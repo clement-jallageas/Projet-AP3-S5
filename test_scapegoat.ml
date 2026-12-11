@@ -50,6 +50,7 @@ let () =
   print_endline
     ("Arbre initial (fin Q8) -> size=" ^ string_of_int (Scapegoat.sg_size !sg) ^ ", max_size=" ^ string_of_int (Scapegoat.sg_max_size !sg) ^ " | arbre : " ^ Bst.bst_to_string string_of_int (Scapegoat.sg_tree !sg));
 
+  (* suppression de 10, 80, 20, 70 *)
   List.iter
     (fun x ->
       sg := Scapegoat.sg_delete !sg x;
@@ -61,6 +62,7 @@ let () =
         ("Suppression " ^ string_of_int x ^ " -> size=" ^ string_of_int n ^ ", max_size=" ^ string_of_int m ^ " | arbre : " ^ Bst.bst_to_string string_of_int tree))
     suppressions;
 
+  (* ajout 25, 35 *)
   List.iter
     (fun x ->
       sg := Scapegoat.sg_insert !sg x;
