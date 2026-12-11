@@ -58,5 +58,7 @@ let rec build (n : int) (l : 'a list) : 'a Bst.t_bst * 'a list =
 let rebuild (t : 'a Bst.t_bst) : 'a Bst.t_bst =
   let l = flatten_acc t [] in
   let n = Bst.bst_size t in
+  nb_rebuild := !nb_rebuild + 1;
+  nb_rebuild_nodes := !nb_rebuild_nodes + n;
   fst (build n l)
 ;;
