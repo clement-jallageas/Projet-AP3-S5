@@ -37,7 +37,7 @@ val sg_search : 'a t_scapegoat -> 'a -> bool
 (** [sg_insert t x] ajoute [x] à [t]. Si [x] est déjà présent, [t] est rendu
     inchangé. Si le nouveau noeud est trop profond, le sous-arbre du
     scapegoat est reconstruit.
-    Complexité : à compléter. *)
+    Complexité : O(n) *)
 val sg_insert : 'a t_scapegoat -> 'a -> 'a t_scapegoat
 
 (** [sg_delete t x] supprime [x] de [t]. Si [x] est absent, [t] est rendu
