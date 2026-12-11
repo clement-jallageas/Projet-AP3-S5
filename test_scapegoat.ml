@@ -76,3 +76,95 @@ let () =
 
   print_endline "tests OK"
 ;;
+
+(* Exo 16 *)
+(* Vérifie la borne de hauteur après chaque opération et bst_valid toutes les 100 opérations *)
+let verif_operation (sg : 'a Scapegoat.t_scapegoat) (num_op : int) (max_diff : int ref) : unit =
+  let tree = Scapegoat.sg_tree sg in
+  let n = Scapegoat.sg_size sg in
+  let alpha = Scapegoat.sg_alpha sg in
+  if n >= 1 then begin
+    let h = Bst.bst_height tree in
+    let ha = Scapegoat.h_alpha alpha n in
+    assert (h <= ha + 1);
+    if h - ha > !max_diff then
+      max_diff := h - ha
+  end;
+  if num_op mod 100 = 0 then
+    assert (Bst.bst_valid tree)
+;;
+
+(* 5 suites aléatoires de 10 000 opérations *)
+let exp_aleatoire (alpha : float) : int * int =
+  Rebuild.nb_rebuild := 0;
+  let max_diff = ref min_int in
+  for _ = 1 to 5 do
+    let sg = ref (Scapegoat.sg_empty alpha) in
+    for op = 1 to 10000 do
+      let v = Random.int 5000 in
+      if Random.bool () then
+        sg := Scapegoat.sg_insert !sg v
+      else
+        sg := Scapegoat.sg_delete !sg v;
+      verif_operation !sg op max_diff
+    done
+  done;
+  (!max_diff, !Rebuild.nb_rebuild)
+;;
+
+(* ajouts 1 a 10000 puis suppressions 10000 a 1 *)
+let exp_croissant_suppr_croissant (alpha : float) : int * int =
+  Rebuild.nb_rebuild := 0;
+  let max_diff = ref min_int in
+  let sg = ref (Scapegoat.sg_empty alpha) in
+  let num_op = ref 0 in
+  for i = 1 to 10000 do
+    sg := Scapegoat.sg_insert !sg i;
+    num_op := !num_op + 1;
+    verif_operation !sg !num_op max_diff
+  done;
+  for i = 1 to 10000 do
+    sg := Scapegoat.sg_delete !sg i;
+    num_op := !num_op + 1;
+    verif_operation !sg !num_op max_diff
+  done;
+  (!max_diff, !Rebuild.nb_rebuild)
+;;
+
+(* ajouts 1 a 10000 puis suppressions 10000 a 1 en inverse*)
+let exp_croissant_suppr_decroissant (alpha : float) : int * int =
+  Rebuild.nb_rebuild := 0;
+  let max_diff = ref min_int in
+  let sg = ref (Scapegoat.sg_empty alpha) in
+  let num_op = ref 0 in
+  for i = 1 to 10000 do
+    sg := Scapegoat.sg_insert !sg i;
+    num_op := !num_op + 1;
+    verif_operation !sg !num_op max_diff
+  done;
+  for i = 10000 downto 1 do
+    sg := Scapegoat.sg_delete !sg i;
+    num_op := !num_op + 1;
+    verif_operation !sg !num_op max_diff
+  done;
+  (!max_diff, !Rebuild.nb_rebuild)
+;;
+
+(* Exécution des tests pour alpha = 0.55, 0.7, 0.9 et 0.99 *)
+let () =
+  Random.self_init ();
+  let alphas = [0.55; 0.7; 0.9; 0.99] in
+  print_endline "";
+  print_endline "test verif theoreme";
+  List.iter
+    (fun alpha ->
+      let (diff1, reb1) = exp_aleatoire alpha in
+      let (diff2a, reb2a) = exp_croissant_suppr_croissant alpha in
+      let (diff2b, reb2b) = exp_croissant_suppr_decroissant alpha in
+      print_endline ("alpha = " ^ string_of_float alpha);
+      print_endline ("1. Aleatoire (5 x 10 000 ops)      -> max(h - h_alpha) = " ^ string_of_int diff1 ^ " | reconstructions = " ^ string_of_int reb1);
+      print_endline ("2a. Croissant + suppr. croissant   -> max(h - h_alpha) = " ^ string_of_int diff2a ^ " | reconstructions = " ^ string_of_int reb2a);
+      print_endline ("2b. Croissant + suppr. decroissant -> max(h - h_alpha) = " ^ string_of_int diff2b ^ " | reconstructions = " ^ string_of_int reb2b))
+    alphas;
+  print_endline "Tests Question 16 : OK"
+;;
