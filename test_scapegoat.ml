@@ -30,3 +30,47 @@ let () =
     valeurs;
   print_endline "Tests OK"
 ;;
+
+(* Exo 14 *)
+let () =
+  let alpha = 0.6 in
+  let ajouts_initiaux = [10; 20; 30; 40; 50; 60; 70; 80] in
+  let suppressions = [10; 80; 20; 70] in
+  let ajouts_suivants = [25; 35] in
+  let sg = ref (Scapegoat.sg_empty alpha) in
+
+  (* arbre de depart *)
+  List.iter
+    (fun x ->
+      sg := Scapegoat.sg_insert !sg x;
+      verif_invariants !sg)
+    ajouts_initiaux;
+
+  print_endline "tests sur exo 12";
+  print_endline
+    ("Arbre initial (fin Q8) -> size=" ^ string_of_int (Scapegoat.sg_size !sg) ^ ", max_size=" ^ string_of_int (Scapegoat.sg_max_size !sg) ^ " | arbre : " ^ Bst.bst_to_string string_of_int (Scapegoat.sg_tree !sg));
+
+  List.iter
+    (fun x ->
+      sg := Scapegoat.sg_delete !sg x;
+      verif_invariants !sg;
+      let tree = Scapegoat.sg_tree !sg in
+      let n = Scapegoat.sg_size !sg in
+      let m = Scapegoat.sg_max_size !sg in
+      print_endline
+        ("Suppression " ^ string_of_int x ^ " -> size=" ^ string_of_int n ^ ", max_size=" ^ string_of_int m ^ " | arbre : " ^ Bst.bst_to_string string_of_int tree))
+    suppressions;
+
+  List.iter
+    (fun x ->
+      sg := Scapegoat.sg_insert !sg x;
+      verif_invariants !sg;
+      let tree = Scapegoat.sg_tree !sg in
+      let n = Scapegoat.sg_size !sg in
+      let m = Scapegoat.sg_max_size !sg in
+      print_endline
+        ("Ajout " ^ string_of_int x ^ " -> size=" ^ string_of_int n ^ ", max_size=" ^ string_of_int m ^ " | arbre : " ^ Bst.bst_to_string string_of_int tree))
+    ajouts_suivants;
+
+  print_endline "tests OK"
+;;
