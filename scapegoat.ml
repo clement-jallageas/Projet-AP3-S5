@@ -111,7 +111,7 @@ let sg_delete (t : 'a t_scapegoat) (x : 'a) : 'a t_scapegoat =
     else { alpha = t.alpha; tree = new_tree; size = n; max_size = t.max_size }
 ;;
 
-(* Type somme indiquant la direction prise lors de la descente (Question 17) *)
+(* Type somme indiquant la direction  *)
 type sens = Gauche | Droite ;;
 
 (* Ajout itératif de x dans l'arbre scapegoat t sans appel récursif *)
