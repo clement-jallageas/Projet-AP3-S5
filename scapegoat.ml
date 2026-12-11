@@ -78,6 +78,24 @@ let rec ins_aux (alpha : float) (limit : int) (x : 'a) (t : 'a Bst.t_bst) (depth
               Too_deep (Bst.Node (v, g, dd), s)
 ;;
 
+(* Ajout de x dans l'arbre scapegoat t *)
+let sg_insert (t : 'a t_scapegoat) (x : 'a) : 'a t_scapegoat =
+  if Bst.bst_search t.tree x then t
+  else
+    let n = t.size + 1 in
+    let limit = h_alpha t.alpha n in
+    match ins_aux t.alpha limit x t.tree 0 with
+    | Done new_tree ->
+        {
+          alpha = t.alpha;
+          tree = new_tree;
+          size = n;
+          max_size = max t.max_size n;
+        }
+    | Too_deep _ ->
+        failwith "aucun scapegoat"
+;;
+
 (* Teste si une reconstruction totale est nécessaire après une suppression *)
 let needs_rebuild (alpha : float) (size : int) (max_size : int) : bool =
   float_of_int size < alpha *. float_of_int max_size
