@@ -36,6 +36,48 @@ let h_alpha (alpha : float) (n : int) : int =
     int_of_float (log (float_of_int n) /. log (1.0 /. alpha))
 ;;
 
+(* Type pour le retour d'insertion *)
+type ’a ins_result =
+  | Done of ’a t_bst (* insertion terminee *)
+  | Too_deep of ’a t_bst * int (* nouveau noeud trop profond *)
+;;
+
+(* Insertion récursive avec reconstruction et scapegoat *)
+let rec ins_aux (alpha : float) (limit : int) (x : 'a) (t : 'a Bst.t_bst) (depth : int) : 'a ins_result =
+  match t with
+  | Bst.Empty ->
+      let feuille = Bst.Node (x, Bst.Empty, Bst.Empty)
+      in
+      if depth > limit then Too_deep (feuille, 1)
+      else Done feuille
+  | Bst.Node (v, g, d) ->
+      if x = v then Done t
+      else if x < v then
+        match ins_aux alpha limit x g (depth + 1) with
+        | Done gg -> Done (Bst.Node (v, gg, d))
+        | Too_deep (gg, sg) ->
+            let sd = Bst.bst_size d 
+            in
+            let s = sg + sd + 1 
+            in
+            if float_of_int sg > alpha *. float_of_int s then
+              Done (Rebuild.rebuild (Bst.Node (v, gg, d)))
+            else
+              Too_deep (Bst.Node (v, gg, d), s)
+      else
+        match ins_aux alpha limit x d (depth + 1) with
+        | Done dd -> Done (Bst.Node (v, g, dd))
+        | Too_deep (dd, sd) ->
+            let sg = Bst.bst_size g 
+            in
+            let s = sg + sd + 1 
+            in
+            if float_of_int sd > alpha *. float_of_int s then
+              Done (Rebuild.rebuild (Bst.Node (v, g, dd)))
+            else
+              Too_deep (Bst.Node (v, g, dd), s)
+;;
+
 (* Teste si une reconstruction totale est nécessaire après une suppression *)
 let needs_rebuild (alpha : float) (size : int) (max_size : int) : bool =
   float_of_int size < alpha *. float_of_int max_size
