@@ -28,6 +28,13 @@ let sg_search (t : 'a t_scapegoat) (x : 'a) : bool =
   Bst.bst_search t.tree x
 ;;
 
+(* Calcule la partie entière de log(1/alpha)(n) pour n >= 1 *)
+let h_alpha (alpha : float) (n : int) : int =
+  if n < 1 || alpha <= 0.5 || alpha >= 1.0 then
+    failwith "arguments invalides"
+  else
+    int_of_float (log (float_of_int n) /. log (1.0 /. alpha))
+;;
 
 (* Teste si une reconstruction totale est nécessaire après une suppression *)
 let needs_rebuild (alpha : float) (size : int) (max_size : int) : bool =
